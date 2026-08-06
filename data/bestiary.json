@@ -1,0 +1,45 @@
+{
+  "schema_version": "0.1",
+  "ruleset_id": "shadowdark-qs-v2.4",
+  "monsters": [
+    {
+      "id": "ettercap",
+      "name": "에터캡",
+      "desc": "가느다란 다리와 보랏빛 털을 가진, 눈이 여덟 개 달린 이족보행 거미인간",
+      "ac": 12,
+      "hp": 14,
+      "level": 3,
+      "alignment": "C",
+      "movement": { "distance": "near", "modes": ["climb"] },
+      "stats": { "STR": 0, "DEX": 2, "CON": 1, "INT": 0, "WIS": 0, "CHA": -1 },
+      "attacks": [
+        { "id": "bite", "name": "물기", "count": 2, "bonus": 2, "damage": "1d6" },
+        { "id": "poison_web", "name": "독거미줄", "count": 1, "bonus": 2, "range": "near",
+          "effect": { "type": "condition", "apply": "stuck", "dot": "1d4", "escape": { "stat": "DEX", "dc": 12, "when": "자기 턴" } } }
+      ],
+      "traits": [],
+      "dark_adapted": true,
+      "tags": ["humanoid", "spider"]
+    },
+    {
+      "id": "beastman",
+      "name": "비스트맨",
+      "desc": "덥수룩한 털과 돌촉 창을 든 동굴 원인",
+      "ac": 12,
+      "ac_note": "가죽",
+      "hp": 5,
+      "level": 1,
+      "alignment": "C",
+      "movement": { "distance": "near", "modes": [] },
+      "stats": { "STR": 2, "DEX": 1, "CON": 1, "INT": -2, "WIS": 1, "CHA": -1 },
+      "attacks": [
+        { "id": "spear", "name": "창", "count": 1, "bonus": 2, "damage": "1d6+1", "range": "close|near" }
+      ],
+      "traits": [
+        { "id": "brutal", "name": "Brutal", "effect": "근접 무기 피해 +1 (위 damage에 이미 포함)" }
+      ],
+      "dark_adapted": true,
+      "tags": ["humanoid"]
+    }
+  ]
+}

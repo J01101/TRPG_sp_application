@@ -1,0 +1,235 @@
+{
+  "id": "shadowdark-qs-v2.4",
+  "name": "Shadowdark RPG (Quickstart)",
+  "schema_version": "0.1",
+
+  "stats": ["STR", "DEX", "CON", "INT", "WIS", "CHA"],
+
+  "resolution": {
+    "type": "d20_vs_dc",
+    "formula": "1d20 + stat_mod + bonus",
+    "success": "total >= dc",
+    "nat_1": "auto_fail",
+    "nat_20": "auto_success",
+    "advantage": "roll 2d20, keep highest",
+    "disadvantage": "roll 2d20, keep lowest"
+  },
+
+  "difficulty_tiers": [
+    { "id": "easy",    "dc": 9,  "hint": "좁은 틈 뛰어넘기, 방심한 보초에게 몰래 접근하기" },
+    { "id": "normal",  "dc": 12, "hint": "뻑뻑한 문 걷어차기, 허술한 자물쇠 따기" },
+    { "id": "hard",    "dc": 15, "hint": "급류를 거슬러 헤엄치기, 빈사 상태를 응급처치로 멈추기" },
+    { "id": "extreme", "dc": 18, "hint": "한 손으로 미끄러운 절벽 오르기, 광란한 사자를 붙들기" }
+  ],
+
+  "distances": {
+    "close": { "ft": 5,  "label": "근접" },
+    "near":  { "ft": 30, "label": "근거리" },
+    "far":   { "ft": null, "label": "원거리(시야 내)" }
+  },
+
+  "clock": {
+    "unit": "round",
+    "modes": ["crawling", "combat"],
+    "hour_in_rounds": 10,
+    "_comment_hour_in_rounds": "룰북 공식 대체 규칙(실시간 추적 불가 시 1시간=10라운드). 텍스트 플레이에서 너무 빡빡하면 20~30으로 올려서 튜닝할 것.",
+    "default_turn_cost": 1
+  },
+
+  "light": {
+    "single_active_timer": true,
+    "sources": [
+      { "id": "torch",   "name": "횃불",   "radius": "near",  "duration_rounds": 10 },
+      { "id": "lantern", "name": "랜턴",   "radius": "near",  "duration_rounds": 10 },
+      { "id": "oil",     "name": "기름병", "radius": "close", "duration_rounds": 10 },
+      { "id": "campfire","name": "모닥불", "radius": "near",  "duration_rounds": 80, "immobile": true, "cost": { "torch": 3 } }
+    ],
+    "relight_rule": "기존 타이머가 살아 있으면 새 광원은 그 타이머에 편승한다. 잔량이 얼마 남지 않았다면 기존 광원을 모두 끄고 새 타이머를 시작한다.",
+    "on_expire": {
+      "state": "total_darkness",
+      "effects": [
+        "암시야가 없는 존재는 대부분의 판정에 disadvantage",
+        "매 크롤링 라운드마다 랜덤 인카운터 체크"
+      ]
+    }
+  },
+
+  "actions": [
+    {
+      "id": "move",
+      "name": "이동",
+      "trigger_hint": "인접한 구역이나 통로로 이동한다",
+      "check": null,
+      "turn_cost": 1,
+      "modes": ["crawling", "combat"]
+    },
+    {
+      "id": "search",
+      "name": "수색",
+      "trigger_hint": "특정 대상이나 지점을 자세히 조사한다",
+      "check": { "stat": "WIS", "dc_tier": "from_target" },
+      "auto_success_if": "대상의 위치를 정확히 지목했고, 그 대상이 별도의 DC를 갖고 있지 않은 경우",
+      "turn_cost": 1,
+      "modes": ["crawling"]
+    },
+    {
+      "id": "listen",
+      "name": "엿듣기",
+      "trigger_hint": "문이나 벽 너머의 소리를 듣는다",
+      "check": { "stat": "WIS", "dc_tier": "normal" },
+      "turn_cost": 1,
+      "modes": ["crawling"]
+    },
+    {
+      "id": "force_door",
+      "name": "문 강제 개방",
+      "trigger_hint": "잠기거나 뻑뻑한 문을 힘으로 연다",
+      "check": { "stat": "STR", "dc_tier": "from_target" },
+      "turn_cost": 1,
+      "noisy": true,
+      "modes": ["crawling"]
+    },
+    {
+      "id": "pick_lock",
+      "name": "자물쇠 따기",
+      "trigger_hint": "자물쇠를 도구로 연다",
+      "check": { "stat": "DEX", "dc_tier": "from_target" },
+      "turn_cost": 1,
+      "modes": ["crawling"]
+    },
+    {
+      "id": "climb",
+      "name": "오르기",
+      "trigger_hint": "벽, 천장, 절벽을 오른다",
+      "check": { "stat": "STR|DEX", "dc_tier": "from_target" },
+      "on_fail_by_5": "추락 (10ft당 1d6 피해)",
+      "turn_cost": 1,
+      "modes": ["crawling"]
+    },
+    {
+      "id": "sneak",
+      "name": "은신",
+      "trigger_hint": "들키지 않고 이동하거나 숨는다",
+      "check": { "stat": "DEX", "dc_tier": "from_target" },
+      "turn_cost": 1,
+      "modes": ["crawling"]
+    },
+    {
+      "id": "use_item",
+      "name": "아이템 사용",
+      "trigger_hint": "소지품을 사용한다 (횃불 점화, 밧줄 걸기 등)",
+      "check": null,
+      "turn_cost": 1,
+      "modes": ["crawling", "combat"]
+    },
+    {
+      "id": "talk",
+      "name": "대화",
+      "trigger_hint": "NPC에게 말을 건다",
+      "check": null,
+      "note": "사교는 원칙적으로 굴리지 않는다. 무엇을 말했는지로 판단하고, 반응 판정이 필요한 경우에만 npc_reaction을 사용한다.",
+      "turn_cost": 0,
+      "modes": ["crawling", "combat"]
+    },
+    {
+      "id": "attack_melee",
+      "name": "근접 공격",
+      "check": { "stat": "STR", "vs": "target_ac" },
+      "on_hit": "무기 피해 주사위 + 관련 보너스",
+      "turn_cost": 1,
+      "modes": ["combat", "crawling"]
+    },
+    {
+      "id": "attack_ranged",
+      "name": "원거리 공격",
+      "check": { "stat": "DEX", "vs": "target_ac" },
+      "on_hit": "무기 피해 주사위 + 관련 보너스",
+      "turn_cost": 1,
+      "modes": ["combat", "crawling"]
+    },
+    {
+      "id": "cast_spell",
+      "name": "주문 시전",
+      "check": { "stat": "from_caster", "dc": "10 + spell_tier" },
+      "on_fail": "그 주문을 휴식 전까지 사용 불가",
+      "turn_cost": 1,
+      "modes": ["combat", "crawling"]
+    },
+    {
+      "id": "improvise",
+      "name": "즉흥 행동",
+      "trigger_hint": "위 목록에 없는 물리적 시도. 반드시 dc_tier를 붙일 것",
+      "check": { "stat": "from_llm", "dc_tier": "from_llm" },
+      "turn_cost": 1,
+      "modes": ["combat", "crawling"]
+    }
+  ],
+
+  "combat": {
+    "initiative": { "roll": "1d20 + DEX mod", "note": "GM은 몬스터 중 가장 높은 DEX 수정치를 사용" },
+    "turn": ["개인 타이머 카운트다운", "행동 1회 + near까지 이동", "결과 서술"],
+    "move_only": "행동을 포기하면 near를 한 번 더 이동",
+    "death": { "at_0_hp": "사망 (룰북 요약판 기준)", "knockout": "공격자가 선택 시 기절로 처리" }
+  },
+
+  "morale": {
+    "trigger": "적의 수가 절반으로 줄었을 때 (단일 개체는 HP 절반)",
+    "check": { "stat": "WIS", "dc": 15 },
+    "on_fail": "flee",
+    "note": "대규모 집단은 지휘자의 수정치로 1회만 판정"
+  },
+
+  "npc_reaction": {
+    "formula": "2d6 + cha_mod",
+    "tiers": [
+      { "max": 6,  "attitude": "hostile" },
+      { "max": 8,  "attitude": "suspicious" },
+      { "max": 9,  "attitude": "neutral" },
+      { "max": 11, "attitude": "curious" },
+      { "min": 12, "attitude": "friendly" }
+    ],
+    "ladder": ["hostile", "suspicious", "neutral", "curious", "friendly"],
+    "shift_rule": "이벤트 누적치가 임계를 넘으면 사다리를 한 칸 이동시킨다.",
+    "shift_threshold": 3,
+    "always_hostile_tags": ["undead", "mindless"],
+    "note": "판정으로 태도를 정하려면 PC가 자신의 위치와 존재를 드러내야 한다."
+  },
+
+  "encounter": {
+    "danger_levels": {
+      "unsafe": { "check_every_rounds": 30 },
+      "risky":  { "check_every_rounds": 2 },
+      "deadly": { "check_every_rounds": 1 }
+    },
+    "trigger_roll": "1d6",
+    "trigger_on": [1],
+    "extra_check_on": ["noisy_action"],
+    "note": "모듈이 주기와 임계값을 덮어쓸 수 있다."
+  },
+
+  "rest": {
+    "requires": ["8시간 수면", "식량 1"],
+    "interruption_check": { "stat": "CON", "dc": 12 },
+    "on_success": "HP 전량 회복, 능력치 손상 회복, 일부 재능·주문 재사용 가능",
+    "on_fail": "식량만 소모하고 효과 없음"
+  },
+
+  "conditions": [
+    { "id": "blinded",   "name": "실명",   "effect": "시각이 필요한 판정에 disadvantage" },
+    { "id": "stuck",     "name": "속박",   "effect": "이동 불가. 탈출 판정 필요" },
+    { "id": "paralyzed", "name": "마비",   "effect": "행동 불가. 판정 자동 실패" },
+    { "id": "in_darkness", "name": "암흑", "effect": "대부분의 판정에 disadvantage" }
+  ],
+
+  "guidance": {
+    "tone": "죽음이 가깝고 자원이 모자란 던전 탐험. 영웅담이 아니라 도굴에 가깝다. 승리는 살아서 나오는 것이다.",
+    "gm_principles": [
+      "어둠을 존중할 것. 빛이 꺼지면 세계는 즉시 적대적으로 변한다.",
+      "함정과 위험은 숨기지 말고 단서를 먼저 줄 것.",
+      "훈련된 일은 굴리지 않고 성공시킬 것.",
+      "실패는 진행 정지가 아니라 대가를 동반한 전진이어야 한다."
+    ],
+    "narration_style": "감각 정보(빛, 소리, 냄새, 온도) 위주. 3~4문장. 플레이어의 다음 행동을 대신 정하지 말 것.",
+    "language": "ko"
+  }
+}

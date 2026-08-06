@@ -1,0 +1,238 @@
+{
+  "id": "lost-citadel",
+  "name": "잃어버린 성채",
+  "ruleset_id": "shadowdark-qs-v2.4",
+  "schema_version": "0.1",
+  "implemented_areas": ["area_1", "area_2", "area_3"],
+
+  "defaults": {
+    "danger_level": "risky",
+    "encounter_check_every_rounds": 2,
+    "encounter_extra_check_on": ["noisy_action"],
+    "encounter_trigger": { "roll": "1d6", "on": [1] },
+    "light": "total_darkness",
+    "denizens_dark_adapted": true,
+    "doors": { "material": "stone", "stuck_chance": "1:6", "locked": false }
+  },
+
+  "random_encounters": {
+    "roll": "1d8",
+    "entries": [
+      { "range": [1, 1], "id": "minotaur",    "desc": "붉은 미노타우로스가 시야에 들어와 도전하듯 울부짖으며 돌바닥을 긁는다", "enabled": false },
+      { "range": [2, 2], "id": "brawl",       "desc": "에터캡 1d4와 비스트맨 1d8이 피투성이 난투를 벌인다", "enabled": false },
+      { "range": [3, 3], "id": "gust",        "desc": "마른 돌풍이 불어 모든 횃불과 등불을 꺼뜨린다", "enabled": true,
+        "effect": { "type": "light", "action": "extinguish_all" } },
+      { "range": [4, 4], "id": "ettercaps",   "desc": "에터캡 1d6이 금과 보석을 찾아 기어다닌다", "enabled": true,
+        "spawn": { "monster": "ettercap", "count": "1d6", "attitude_roll": true } },
+      { "range": [5, 5], "id": "skeletons",   "desc": "죽은 모험가나 전사마법사의 해골 1d6이 비틀거리며 나타난다", "enabled": false },
+      { "range": [6, 6], "id": "beastmen",    "desc": "비스트맨 2d4가 잡아둔 지네를 누가 먹을지 낮은 소리로 다툰다", "enabled": true,
+        "spawn": { "monster": "beastman", "count": "2d4", "attitude_roll": true } },
+      { "range": [7, 7], "id": "darkmantles", "desc": "다크맨틀 1d4가 날아들어 위협하듯 빙글빙글 돈다", "enabled": false },
+      { "range": [8, 8], "id": "cave_creeper","desc": "케이브 크리퍼가 빛을 향해 천장을 타고 달려온다", "enabled": false }
+    ],
+    "_comment": "enabled:false는 세로 슬라이스에 몬스터 데이터가 아직 없는 항목. 시스템은 이 결과가 나오면 재굴림한다."
+  },
+
+  "start": { "area_id": "area_1", "entry": "in_out_south" },
+
+  "areas": [
+    {
+      "id": "area_1",
+      "number": 1,
+      "name": "벽화의 방",
+      "sensory": {
+        "walls": "바닥부터 천장까지 이어지는 벽화. 보석처럼 짙은 색조로 칠해져 있다. 붉은색",
+        "pillars": "위로 갈수록 가늘어지는 기둥. 위아래를 검은 대리석으로 둘렀다",
+        "ambient": "돌 위에 쌓인 먼지. 공기가 멎어 있다"
+      },
+      "light": "total_darkness",
+      "exits": [
+        { "id": "in_out_south", "to": null, "dir": "남", "desc": "성채 바깥으로 나가는 계단", "kind": "in_out" },
+        { "id": "e1_to_2", "to": "area_2", "dir": "동", "desc": "동굴로 내려가는 거친 계단", "kind": "stairs" },
+        { "id": "e1_to_14", "to": "area_14", "dir": "북", "desc": "돌문", "kind": "door", "stub": true },
+        { "id": "e1_to_17", "to": "area_17", "dir": "서", "desc": "무너진 통로", "kind": "passage", "stub": true }
+      ],
+      "features": [
+        {
+          "id": "f1_mural",
+          "name": "벽화",
+          "desc": "흰 옷을 입은 사람들이 붉은 기둥의 방에서, 뿔을 낮춘 거대한 흑요석 황소 앞에 무릎을 꿇고 있다",
+          "children": [
+            {
+              "id": "f1_hidden_niche",
+              "name": "숨겨진 벽감",
+              "hidden": true,
+              "location_hint": "황소 형상 뒤",
+              "reveal": { "action": "search", "auto_if_location_named": true, "check": { "stat": "WIS", "dc_tier": "normal" } },
+              "loot": [ { "id": "silver_bull_horn", "name": "은상감 황소뿔", "value_gp": 30, "slots": 1 } ],
+              "consumed": false
+            }
+          ]
+        },
+        {
+          "id": "f1_pillars",
+          "name": "기둥",
+          "desc": "여덟 개의 기둥이 방 가운데를 두 줄로 지난다",
+          "climbable": { "check": { "stat": "STR|DEX", "dc_tier": "normal" } }
+        }
+      ],
+      "npcs": ["eska"],
+      "triggers": [
+        {
+          "id": "t1_eska_alarm",
+          "when": { "event": "attacked", "target": "eska" },
+          "effects": [
+            { "type": "flag", "set": "eska_alarmed", "value": true },
+            { "type": "npc_move", "npc": "eska", "to": "area_4" },
+            { "type": "noise", "level": "loud" }
+          ]
+        },
+        {
+          "id": "t1_eska_ambush_setup",
+          "when": { "flag": "eska_alarmed" },
+          "effects": [
+            { "type": "spawn", "area": "area_2", "monster": "ettercap", "count": 3, "attitude": "hostile", "placement": "20ft 천장에 매달림", "as": "ambush" }
+          ],
+          "once": true
+        }
+      ]
+    },
+
+    {
+      "id": "area_2",
+      "number": 2,
+      "name": "눈부신 동굴",
+      "sensory": {
+        "walls": "수없이 많은 매끄러운 석영 조각이 박혀 있다. 흰색",
+        "bundles": "사람 크기의 꾸러미 여럿이 동굴 구석에 처박혀 있다",
+        "ambient": "빛을 들이대면 사방에서 되쏘아진다"
+      },
+      "light": "total_darkness",
+      "exits": [
+        { "id": "e2_to_1", "to": "area_1", "dir": "서", "desc": "성채로 올라가는 계단", "kind": "stairs" },
+        { "id": "e2_to_3", "to": "area_3", "dir": "동", "desc": "좁아지는 동굴 통로", "kind": "passage" },
+        { "id": "e2_to_5", "to": "area_5", "dir": "북", "desc": "다듬어진 돌 통로", "kind": "passage", "stub": true }
+      ],
+      "features": [
+        {
+          "id": "f2_walls",
+          "name": "반사되는 벽",
+          "desc": "눈이 멀 만큼 반사가 심하다",
+          "on_enter": {
+            "condition": "밝은 광원을 들고 진입",
+            "check": { "stat": "DEX", "dc_tier": "normal" },
+            "on_fail": { "type": "condition", "apply": "blinded", "duration_rounds": "1d4" },
+            "immune": ["ettercap"]
+          },
+          "children": [
+            {
+              "id": "f2_mirror_shard",
+              "name": "떼어낸 벽조각",
+              "hidden": false,
+              "reveal": { "action": "search", "check": { "stat": "DEX", "dc_tier": "normal" } },
+              "loot": [ { "id": "makeshift_mirror", "name": "거울 대용 석영 조각", "value_gp": 0, "slots": 1 } ],
+              "consumed": false
+            }
+          ]
+        },
+        {
+          "id": "f2_bundles",
+          "name": "흰 꾸러미",
+          "desc": "에터캡의 실에 감긴 비스트맨 다섯",
+          "count": 5,
+          "on_search": [
+            { "type": "roll", "dice": "1d6", "on": [1], "effect": "하나는 아직 살아 있다", "once": true },
+            { "type": "loot", "hidden": true, "location_hint": "한 구의 입 안", "items": [ { "id": "pearl_40", "name": "진주", "value_gp": 40, "slots": 1 } ] }
+          ]
+        }
+      ],
+      "npcs": [],
+      "conditional_npcs": [
+        { "when_flag": "eska_alarmed", "monster": "ettercap", "count": 3, "attitude": "hostile", "note": "20ft 천장에 매달려 매복" }
+      ],
+      "loot_notes": "에스카가 훔친 진주는 여기 숨겨져 있다 (f2_bundles의 hidden loot과 동일 객체)"
+    },
+
+    {
+      "id": "area_3",
+      "number": 3,
+      "name": "거미줄에 막힌 동굴",
+      "sensory": {
+        "walls_floor": "두껍고 성긴 거미줄 시트가 벽과 바닥을 덮고 있다",
+        "ambient": "축축하고, 발이 닿을 때마다 끈적하게 들러붙는다"
+      },
+      "light": "total_darkness",
+      "exits": [
+        { "id": "e3_to_2", "to": "area_2", "dir": "서", "desc": "동굴 통로", "kind": "passage" },
+        {
+          "id": "e3_to_4", "to": "area_4", "dir": "남", "desc": "거미줄 벽에 가려진 굴",
+          "kind": "secret", "hidden": true, "stub": true,
+          "reveal": { "action": "search", "check": { "stat": "WIS", "dc_tier": "normal" } },
+          "note": "에터캡들이 지나갈 때마다 다시 막는다"
+        }
+      ],
+      "features": [
+        {
+          "id": "f3_webs",
+          "name": "거미줄",
+          "desc": "끈적하다",
+          "on_move": {
+            "check": { "stat": "STR", "dc_tier": "normal" },
+            "on_fail": { "type": "condition", "apply": "stuck" },
+            "note": "이동하려면 매 턴 판정"
+          },
+          "flammable": {
+            "damage_to_stuck": "1d6",
+            "burns_rounds": "1d4",
+            "on_ignite": { "type": "flag", "set": "webs_burned", "value": true }
+          },
+          "children": [
+            {
+              "id": "f3_scroll",
+              "name": "말린 양피지",
+              "hidden": true,
+              "location_hint": "거미줄에 걸려 10ft 높이에 있다",
+              "reveal": { "action": "search", "check": { "stat": "WIS", "dc_tier": "easy" } },
+              "retrieve": { "check": { "stat": "STR|DEX", "dc_tier": "normal" }, "note": "오르거나 장대로 떼어내야 한다" },
+              "loot": [ { "id": "scroll_hold_portal", "name": "홀드 포탈 두루마리", "tier": 1, "slots": 1 } ],
+              "consumed": false
+            }
+          ]
+        },
+        {
+          "id": "f3_chittering",
+          "name": "찍찍대는 소리",
+          "hidden": true,
+          "reveal": { "action": "listen", "check": { "stat": "WIS", "dc_tier": "easy" } },
+          "desc": "남쪽 어딘가에서 날카롭게 킥킥대는 속삭임이 들린다",
+          "hints_at": "area_4"
+        }
+      ],
+      "npcs": []
+    }
+  ],
+
+  "npcs": [
+    {
+      "id": "eska",
+      "name": "에스카",
+      "monster_id": "ettercap",
+      "traits": ["교활함", "불충함"],
+      "initial_attitude": "suspicious",
+      "location": "area_1",
+      "placement": "천장 북동쪽 구석에 숨어 있다",
+      "hidden": true,
+      "reveal": { "action": "search", "check": { "stat": "WIS", "dc_tier": "normal" } },
+      "knows": [
+        { "id": "k_pearl", "text": "그리스크의 몫에서 진주를 훔쳐 area_2의 꾸러미 안에 숨겼다", "secret": true },
+        { "id": "k_nest", "text": "area_4에 에터캡 다섯 마리와 보물 더미가 있다", "secret": true }
+      ],
+      "behavior": {
+        "on_attacked": "경보를 지르고 area_4 방향으로 도주",
+        "on_hostile": "천장으로 올라가 거리를 벌린다",
+        "on_friendly": "진주 이야기는 절대 하지 않지만 다른 에터캡을 험담한다"
+      },
+      "memories": []
+    }
+  ]
+}
