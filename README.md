@@ -1,2 +1,2 @@
-# TRPG_solo_play
+# TRPG_sp_application
 TRPG solo play application (using LLM API)
