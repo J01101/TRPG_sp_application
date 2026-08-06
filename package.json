@@ -1,7 +1,11 @@
 {
-  "name": "trpg-solo-play",
+  "name": "trpg-sp-application",
   "private": true,
   "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/J01101/TRPG_sp_application.git"
+  },
   "scripts": {
     "test": "node --test test/node.js",
     "test:shim": "node test/selftest.js",

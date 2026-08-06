@@ -1,1 +1,20 @@
-.
+# Node
+node_modules/
+package-lock.json
+npm-debug.log*
+
+# API 키 · 로컬 설정 — 저장소에 절대 들어가면 안 된다
+.env
+.env.*
+config.local.js
+secrets.json
+
+# 에디터 · OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# 로컬 세이브 덤프 (IndexedDB 내보내기)
+saves/
+*.save.json
