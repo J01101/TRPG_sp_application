@@ -14,54 +14,177 @@
       "alignment": "Lawful",
       "background": "Ranger",
       "deity": "Gede",
-      "languages": ["Common", "Elvish", "Sylvan"],
-
+      "languages": [
+        "Common",
+        "Elvish",
+        "Sylvan"
+      ],
       "stats": {
-        "STR": { "score": 16, "mod": 3 },
-        "DEX": { "score": 12, "mod": 1 },
-        "CON": { "score": 14, "mod": 2 },
-        "INT": { "score": 10, "mod": 0 },
-        "WIS": { "score": 13, "mod": 1 },
-        "CHA": { "score": 9,  "mod": -1 }
+        "STR": {
+          "score": 16,
+          "mod": 3
+        },
+        "DEX": {
+          "score": 12,
+          "mod": 1
+        },
+        "CON": {
+          "score": 14,
+          "mod": 2
+        },
+        "INT": {
+          "score": 10,
+          "mod": 0
+        },
+        "WIS": {
+          "score": 13,
+          "mod": 1
+        },
+        "CHA": {
+          "score": 9,
+          "mod": -1
+        }
       },
-
-      "hp": { "current": 8, "max": 8 },
+      "hp": {
+        "current": 8,
+        "max": 8
+      },
       "ac": 16,
-      "xp": { "current": 0, "next": 10 },
+      "xp": {
+        "current": 0,
+        "next": 10
+      },
       "gp": 7,
-
-      "gear_slots": { "used": 15, "max": 18, "_note": "STR 스코어 16 + Hauler +2" },
+      "gear_slots": {
+        "used": 15,
+        "max": 18,
+        "_note": "STR 스코어 16 + Hauler +2"
+      },
       "inventory": [
-        { "id": "chainmail",     "name": "체인메일",     "slots": 2, "equipped": true, "ac_base": 14 },
-        { "id": "bastard_sword", "name": "바스타드 소드", "slots": 2, "equipped": true, "type": "melee", "damage": "1d8", "damage_two_handed": "1d10" },
-        { "id": "shield",        "name": "방패",         "slots": 1, "equipped": true, "ac_bonus": 2 },
-        { "id": "longbow",       "name": "롱보우",       "slots": 1, "type": "ranged", "damage": "1d8", "range": "far" },
-        { "id": "arrows",        "name": "화살",         "slots": 1, "qty": 20 },
-        { "id": "iron_spikes",   "name": "쇠못",         "slots": 1, "qty": 10 },
-        { "id": "grappling_hook","name": "갈고리",       "slots": 1 },
-        { "id": "rope_60",       "name": "밧줄 60ft",    "slots": 1 },
-        { "id": "rations",       "name": "식량",         "slots": 1, "qty": 3 },
-        { "id": "flint_steel",   "name": "부싯돌과 강철", "slots": 1 },
-        { "id": "torch",         "name": "횃불",         "slots": 1, "qty": 2 },
-        { "id": "pole",          "name": "장대",         "slots": 1 },
-        { "id": "backpack",      "name": "배낭",         "slots": 0, "free": true }
+        {
+          "id": "chainmail",
+          "name": "체인메일",
+          "slots": 2,
+          "equipped": true,
+          "ac_base": 14
+        },
+        {
+          "id": "bastard_sword",
+          "name": "바스타드 소드",
+          "slots": 2,
+          "equipped": true,
+          "type": "melee",
+          "damage": "1d8",
+          "damage_two_handed": "1d10"
+        },
+        {
+          "id": "shield",
+          "name": "방패",
+          "slots": 1,
+          "equipped": true,
+          "ac_bonus": 2
+        },
+        {
+          "id": "longbow",
+          "name": "롱보우",
+          "slots": 1,
+          "type": "ranged",
+          "damage": "1d8",
+          "range": "far"
+        },
+        {
+          "id": "arrows",
+          "name": "화살",
+          "slots": 1,
+          "qty": 20
+        },
+        {
+          "id": "iron_spikes",
+          "name": "쇠못",
+          "slots": 1,
+          "qty": 10
+        },
+        {
+          "id": "grappling_hook",
+          "name": "갈고리",
+          "slots": 1
+        },
+        {
+          "id": "rope_60",
+          "name": "밧줄 60ft",
+          "slots": 1
+        },
+        {
+          "id": "rations",
+          "name": "식량",
+          "slots": 1,
+          "qty": 3
+        },
+        {
+          "id": "flint_steel",
+          "name": "부싯돌과 강철",
+          "slots": 1
+        },
+        {
+          "id": "torch",
+          "name": "횃불",
+          "slots": 1,
+          "qty": 2
+        },
+        {
+          "id": "pole",
+          "name": "장대",
+          "slots": 1
+        },
+        {
+          "id": "backpack",
+          "name": "배낭",
+          "slots": 0,
+          "free": true
+        }
       ],
-
       "attacks": [
-        { "id": "bastard_sword", "name": "바스타드 소드", "bonus": 4, "damage": "1d8+1", "damage_two_handed": "1d10+1", "_note": "STR+3, Weapon Mastery +1" },
-        { "id": "longbow",       "name": "롱보우",       "bonus": 2, "damage": "1d8", "range": "far", "_note": "DEX+1, Farsight +1" }
+        {
+          "id": "bastard_sword",
+          "name": "바스타드 소드",
+          "bonus": 4,
+          "damage": "1d8+1",
+          "damage_two_handed": "1d10+1",
+          "_note": "STR+3, Weapon Mastery +1"
+        },
+        {
+          "id": "longbow",
+          "name": "롱보우",
+          "bonus": 2,
+          "damage": "1d8",
+          "range": "far",
+          "_note": "DEX+1, Farsight +1"
+        }
       ],
-
       "talents": [
-        { "id": "farsight",       "name": "Farsight",       "effect": "원거리 공격 +1" },
-        { "id": "grit",           "name": "Grit",           "effect": "저항하는 힘에 맞선 STR 판정에 advantage" },
-        { "id": "hauler",         "name": "Hauler",         "effect": "장비 슬롯 +2" },
-        { "id": "weapon_mastery", "name": "Weapon Mastery", "effect": "바스타드 소드 공격·피해 +1" }
+        {
+          "id": "farsight",
+          "name": "Farsight",
+          "effect": "원거리 공격 +1"
+        },
+        {
+          "id": "grit",
+          "name": "Grit",
+          "effect": "저항하는 힘에 맞선 STR 판정에 advantage"
+        },
+        {
+          "id": "hauler",
+          "name": "Hauler",
+          "effect": "장비 슬롯 +2"
+        },
+        {
+          "id": "weapon_mastery",
+          "name": "Weapon Mastery",
+          "effect": "바스타드 소드 공격·피해 +1"
+        }
       ],
-
       "conditions": []
     },
-
     {
       "id": "elbin",
       "role": "companion",
@@ -74,86 +197,225 @@
       "alignment": "Lawful",
       "background": "Jeweler",
       "deity": "Madeera",
-      "languages": ["Common", "Dwarvish", "Celestial"],
-
+      "languages": [
+        "Common",
+        "Dwarvish",
+        "Celestial"
+      ],
       "stats": {
-        "STR": { "score": 15, "mod": 2 },
-        "DEX": { "score": 9,  "mod": -1 },
-        "CON": { "score": 11, "mod": 0 },
-        "INT": { "score": 12, "mod": 1 },
-        "WIS": { "score": 17, "mod": 3 },
-        "CHA": { "score": 8,  "mod": -1 }
+        "STR": {
+          "score": 15,
+          "mod": 2
+        },
+        "DEX": {
+          "score": 9,
+          "mod": -1
+        },
+        "CON": {
+          "score": 11,
+          "mod": 0
+        },
+        "INT": {
+          "score": 12,
+          "mod": 1
+        },
+        "WIS": {
+          "score": 17,
+          "mod": 3
+        },
+        "CHA": {
+          "score": 8,
+          "mod": -1
+        }
       },
-
-      "hp": { "current": 7, "max": 7 },
+      "hp": {
+        "current": 7,
+        "max": 7
+      },
       "ac": 14,
       "gp": 10,
-
-      "gear_slots": { "used": 11, "max": 15 },
+      "gear_slots": {
+        "used": 11,
+        "max": 15
+      },
       "inventory": [
-        { "id": "chainmail",     "name": "체인메일", "slots": 2, "equipped": true, "ac_base": 14 },
-        { "id": "shield",        "name": "방패",     "slots": 1, "equipped": false, "ac_bonus": 2, "_note": "석궁 사용 시 방패를 들 수 없음" },
-        { "id": "mace",          "name": "메이스",   "slots": 1, "equipped": true, "type": "melee", "damage": "1d6" },
-        { "id": "crossbow",      "name": "석궁",     "slots": 1, "type": "ranged", "damage": "1d6", "reload": "이동 포기" },
-        { "id": "bolts",         "name": "석궁 볼트", "slots": 1, "qty": 20 },
-        { "id": "flint_steel",   "name": "부싯돌과 강철", "slots": 1 },
-        { "id": "iron_spikes",   "name": "쇠못",     "slots": 1, "qty": 10 },
-        { "id": "grappling_hook","name": "갈고리",   "slots": 1 },
-        { "id": "rope_60",       "name": "밧줄 60ft","slots": 1 },
-        { "id": "rations",       "name": "식량",     "slots": 1, "qty": 3 },
-        { "id": "backpack",      "name": "배낭",     "slots": 0, "free": true },
-        { "id": "holy_symbol",   "name": "성표",     "slots": 0, "free": true }
+        {
+          "id": "chainmail",
+          "name": "체인메일",
+          "slots": 2,
+          "equipped": true,
+          "ac_base": 14
+        },
+        {
+          "id": "shield",
+          "name": "방패",
+          "slots": 1,
+          "equipped": false,
+          "ac_bonus": 2,
+          "_note": "석궁 사용 시 방패를 들 수 없음"
+        },
+        {
+          "id": "mace",
+          "name": "메이스",
+          "slots": 1,
+          "equipped": true,
+          "type": "melee",
+          "damage": "1d6"
+        },
+        {
+          "id": "crossbow",
+          "name": "석궁",
+          "slots": 1,
+          "type": "ranged",
+          "damage": "1d6",
+          "reload": "이동 포기"
+        },
+        {
+          "id": "bolts",
+          "name": "석궁 볼트",
+          "slots": 1,
+          "qty": 20
+        },
+        {
+          "id": "flint_steel",
+          "name": "부싯돌과 강철",
+          "slots": 1
+        },
+        {
+          "id": "iron_spikes",
+          "name": "쇠못",
+          "slots": 1,
+          "qty": 10
+        },
+        {
+          "id": "grappling_hook",
+          "name": "갈고리",
+          "slots": 1
+        },
+        {
+          "id": "rope_60",
+          "name": "밧줄 60ft",
+          "slots": 1
+        },
+        {
+          "id": "rations",
+          "name": "식량",
+          "slots": 1,
+          "qty": 3
+        },
+        {
+          "id": "backpack",
+          "name": "배낭",
+          "slots": 0,
+          "free": true
+        },
+        {
+          "id": "holy_symbol",
+          "name": "성표",
+          "slots": 0,
+          "free": true
+        }
       ],
-
       "attacks": [
-        { "id": "mace",     "name": "메이스", "bonus": 2,  "damage": "1d6" },
-        { "id": "crossbow", "name": "석궁",   "bonus": -1, "damage": "1d6", "range": "far" }
+        {
+          "id": "mace",
+          "name": "메이스",
+          "bonus": 2,
+          "damage": "1d6"
+        },
+        {
+          "id": "crossbow",
+          "name": "석궁",
+          "bonus": -1,
+          "damage": "1d6",
+          "range": "far"
+        }
       ],
-
       "spellcasting": {
         "stat": "WIS",
         "bonus": 4,
         "dc_formula": "10 + spell_tier",
         "spells": [
-          { "id": "cure_wounds",    "name": "Cure Wounds",    "tier": 1, "effect": "접촉한 대상 1d6 HP 회복" },
-          { "id": "shield_of_faith","name": "Shield of Faith","tier": 1, "effect": "자신 AC +2, 5라운드" },
-          { "id": "turn_undead",    "name": "Turn Undead",    "tier": 1, "effect": "near 내 언데드. CHA 대 시전 판정. 실패 시 도주" }
+          {
+            "id": "cure_wounds",
+            "name": "Cure Wounds",
+            "tier": 1,
+            "effect": "접촉한 대상 1d6 HP 회복"
+          },
+          {
+            "id": "shield_of_faith",
+            "name": "Shield of Faith",
+            "tier": 1,
+            "effect": "자신 AC +2, 5라운드"
+          },
+          {
+            "id": "turn_undead",
+            "name": "Turn Undead",
+            "tier": 1,
+            "effect": "near 내 언데드. CHA 대 시전 판정. 실패 시 도주"
+          }
         ],
         "on_fail": "휴식 전까지 해당 주문 사용 불가"
       },
-
       "talents": [
-        { "id": "stout",       "name": "Stout",       "effect": "HP +2, HP 굴림에 advantage" },
-        { "id": "first_level", "name": "1st-Level Talent", "effect": "주문 시전 판정 +1" }
+        {
+          "id": "stout",
+          "name": "Stout",
+          "effect": "HP +2, HP 굴림에 advantage"
+        },
+        {
+          "id": "first_level",
+          "name": "1st-Level Talent",
+          "effect": "주문 시전 판정 +1"
+        }
       ],
-
       "conditions": [],
-
       "policy": {
         "marching_position": "후미",
         "crawl": "선두의 뒤를 따르며 후방을 경계한다. 지시가 없으면 새 대상에 손대지 않는다.",
         "combat": "가장 가까운 적을 메이스로 공격한다. 자신이 근접당하면 물러서지 않는다.",
-        "on_ally_hp_below": { "ratio": 0.4, "action": "cast_spell", "spell": "cure_wounds" },
-        "on_undead_seen": { "action": "cast_spell", "spell": "turn_undead" },
-        "allowed_actions": ["attack_melee", "cast_spell", "listen", "use_item", "move", "talk"],
-        "forbidden_actions": ["search", "pick_lock", "force_door", "improvise"],
+        "on_ally_hp_below": {
+          "ratio": 0.4,
+          "action": "cast_spell",
+          "spell": "cure_wounds"
+        },
+        "on_undead_seen": {
+          "action": "cast_spell",
+          "spell": "turn_undead"
+        },
+        "allowed_actions": [
+          "attack_melee",
+          "cast_spell",
+          "listen",
+          "use_item",
+          "move",
+          "talk"
+        ],
+        "forbidden_actions": [
+          "search",
+          "pick_lock",
+          "force_door",
+          "improvise"
+        ],
         "_forbidden_note": "발견·해결의 주도권은 플레이어에게 둔다. 동료는 지원과 반응만 한다.",
         "override": "플레이어가 자유 서술 안에서 지시하면 그 턴에 한해 정책을 덮어쓴다."
       },
-
       "voice": {
-        "traits": ["과묵함", "신앙심 깊음", "보석 감정에 밝음"],
+        "traits": [
+          "과묵함",
+          "신앙심 깊음",
+          "보석 감정에 밝음"
+        ],
         "verbosity": "short",
         "speech_note": "한 번에 한두 문장. 감탄사보다 사실 지적을 먼저 한다.",
         "triggers": {
-          "on_pc_check_fail": 0.7,
-          "on_new_area": 0.6,
-          "on_idle_rounds": 3,
-          "on_treasure_seen": 0.9,
-          "on_light_below_rounds": 3
+          "on_pc_check_fail": 0.3,
+          "on_new_area": 0.4,
+          "on_idle_rounds": 4,
+          "on_treasure_seen": 0.6,
+          "on_light_below_rounds": 2
         }
       },
-
       "memories": []
     }
   ]

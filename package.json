@@ -1,0 +1,10 @@
+{
+  "name": "trpg-solo-play",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/node.js",
+    "test:shim": "node test/selftest.js",
+    "play": "node src/harness/console.js"
+  }
+}

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>엔진 테스트</title>
+<style>
+  :root { color-scheme: dark; }
+  body {
+    margin: 0; padding: 2rem;
+    background: #14120f; color: #e8e2d6;
+    font: 14px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  h1 { font-size: 1.1rem; letter-spacing: .04em; margin: 0 0 .25rem; font-weight: 600; }
+  .sub { color: #8a8172; margin-bottom: 1.5rem; }
+  .bar { display: flex; gap: 1.25rem; padding: .75rem 1rem; margin-bottom: 1.25rem;
+         border: 1px solid #2f2a22; border-radius: 3px; background: #191712; }
+  .bar b { font-weight: 600; }
+  .pass { color: #7fb069; } .fail { color: #d1615d; } .dim { color: #6f6858; }
+  ul { list-style: none; padding: 0; margin: 0; }
+  li { padding: .3rem .6rem; border-left: 2px solid transparent; }
+  li.ok { border-left-color: #3d5233; }
+  li.no { border-left-color: #d1615d; background: #201512; }
+  .name { }
+  .ms { color: #56503f; margin-left: .5rem; font-size: .85em; }
+  pre { margin: .4rem 0 .2rem 1rem; color: #e8a09d; white-space: pre-wrap; font-size: .9em; }
+  .err { color: #d1615d; padding: 1rem; border: 1px solid #4a2420; border-radius: 3px; }
+</style>
+</head>
+<body>
+<h1>Shadowdark 엔진 테스트</h1>
+<div class="sub">Node 없이 브라우저에서 실행합니다. 반드시 정적 서버(Live Server 등)로 여세요.</div>
+<div id="out">실행 중…</div>
+
+<script type="module">
+import { loadSeeds } from '../src/data/load.js';
+import { createRunner, assert } from './runner.js';
+import { defineSuite } from './suite.js';
+
+const out = document.getElementById('out');
+
+try {
+  const ctx = await loadSeeds();
+  const { test, run } = createRunner();
+  defineSuite({ test, assert, ctx });
+  const { results, pass, fail, total } = run();
+
+  const bar = `<div class="bar">
+      <span><b>${total}</b> <span class="dim">개</span></span>
+      <span class="pass"><b>${pass}</b> 통과</span>
+      <span class="${fail ? 'fail' : 'dim'}"><b>${fail}</b> 실패</span>
+    </div>`;
+
+  const list = results.map(r => `
+      <li class="${r.ok ? 'ok' : 'no'}">
+        <span class="${r.ok ? 'pass' : 'fail'}">${r.ok ? '✓' : '✗'}</span>
+        <span class="name">${r.name}</span>
+        <span class="ms">${r.ms}ms</span>
+        ${r.ok ? '' : `<pre>${r.error}</pre>`}
+      </li>`).join('');
+
+  out.innerHTML = bar + '<ul>' + list + '</ul>';
+  document.title = `${fail ? '✗' : '✓'} ${pass}/${total} — 엔진 테스트`;
+} catch (e) {
+  out.innerHTML = `<div class="err"><b>실행 실패</b><pre>${e.message}\n\n${e.stack ?? ''}</pre></div>`;
+}
+</script>
+</body>
+</html>
