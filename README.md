@@ -16,7 +16,7 @@
 ### 테스트 (택 1 — 둘 다 같은 `test/suite.js`를 돌린다)
 
 ```bash
-npm test          # Node 러너. 34개 테스트
+npm test          # Node 러너. 111개 테스트
 npm run test:shim # 브라우저용 assert 셔임이 같은 판정을 내는지 확인
 ```
 
@@ -50,11 +50,24 @@ src/
   data/
     resolvers.js        "STR|DEX", "from_target" 등 문자열 규칙 해석
     load.js             브라우저용 fetch 로더
+  store/
+    session.js          세션 저장 전략 (스냅샷 + append-only 로그)
+    backend-idb.js      IndexedDB 백엔드
+    backend-memory.js   인메모리 백엔드 (테스트·비저장 세션용)
+  llm/
+    candidates.js       후보 목록 생성. LLM의 재량 범위를 물리적으로 결정
+    callA.js            판단 요청 — 프롬프트, 검증, 재시도
+    narration.js        사실 명세 생성. 서술이 다룰 수 있는 것의 전부
+    callB.js            묘사 요청 — 프롬프트, 검증, 대체 서술
+    gemini.js           Google AI Studio 클라이언트
   harness/
     console.js          LLM 없이 대본을 돌리는 실행기 (Node 전용)
 
 test/
-  suite.js              테스트 본문 34개. 러너에 의존하지 않음
+  suite.js              엔진 테스트 35개. 러너에 의존하지 않음
+  store-suite.js        저장 테스트 21개
+  llm-suite.js          Call A 테스트 27개 (네트워크 없음)
+  callb-suite.js        Call B 테스트 28개 (네트워크 없음)
   runner.js             브라우저용 assert 셔임 + 러너
   index.html            브라우저 테스트 페이지
   node.js               Node 러너
@@ -80,18 +93,67 @@ document/
 8. 동료 자율 행동 — 정책 평가, 발언 트리거
 9. 목격과 기억 — 목격자 기록, 태도 재계산
 
+이벤트 로그는 상태의 일부가 아니다. `applyAction`은 `event`를 반환할 뿐이고,
+그것을 쌓는 건 store의 일이다.
+
 ## 세로 슬라이스 완료 기준
 
 - [x] 라운드와 광원이 매 턴 정확히 감소
 - [x] 광원 소진 → `inDarkness` → 판정에 disadvantage
 - [x] 에스카 공격 → 플래그 → 2번 방 매복 3마리
 - [x] 같은 시드 + 같은 입력 = 완전히 동일한 로그
+- [x] 저장 후 다시 열면 같은 상태로 이어진다
+
+## 저장 전략
+
+이벤트는 매 턴 append-only로 쌓고, 스냅샷은 N턴(기본 10)마다만 찍는다.
+로드는 가장 가까운 스냅샷에서 시작해 그 이후 이벤트만 재생한다.
+
+- 이벤트 레코드는 `{ resolution, event }` 두 개를 담는다.
+  재생에는 `resolution`이 필요하고, 과거 이력을 다시 그릴 때는 `event`가 필요하다.
+- 세이브 파일(`export()`)에는 시드와 resolution 배열만 넣는다. 스냅샷은 넣지 않는다 —
+  스냅샷은 엔진 버전에 묶여 있어서 다른 버전으로 가져가면 오히려 해가 된다.
+- 되감기(`rewind()`)는 이후 이벤트와 스냅샷을 버린다. 되감고 다른 선택을 하면
+  원래의 미래는 더 이상 이 세션의 것이 아니다.
+
+측정치 (200턴 기준): 상태 13 KB, 이벤트 68 KB, resolution 배열 12 KB, 전량 재생 276 ms.
+
+## Call A
+
+플레이어의 자유 서술 → "어떤 규칙이 발동하는가".
+
+LLM은 열거된 값 중에서 고르기만 한다. DC조차 숫자가 아니라 등급 id로만 받고,
+실제 숫자는 시스템이 조회한다. 재량 범위를 결정하는 건 `candidates.js`다 —
+거기 없는 것은 고를 수 없고, 고르면 검증에서 떨어진다.
+
+- 숨겨진 것은 후보에 넣지 않는다. 발견은 판정으로만 열린다.
+- 갈 수 없는 곳은 `blocked`에 넣는다. 서술은 가능하되 선택은 불가.
+- 대상마다 `applicable_actions`를 함께 준다. 벽화에 자물쇠 따기를 시도하지 못하게.
+- 검증 실패 시 오류를 붙여 1회 재요청. 그래도 실패하면 예외 대신 `unclear`로 떨어뜨린다.
+  게임 루프가 죽으면 안 된다.
+
+동료의 `forbidden_actions`는 절대적이다. 플레이어가 지시해도 열리지 않는다.
+발견·해결의 주도권을 플레이어에게 묶어두는 장치인데, 지시로 우회 가능하면 의미가 없다.
+
+## Call B
+
+확정된 결과 → 문장. Call A와 정반대다. 저기서는 자유 서술이 들어오고 구조화된 값이
+나갔지만, 여기서는 구조화된 사실이 들어가고 자유 서술이 나온다.
+
+**이 호출은 상태를 바꿀 수 없다.** 유일한 예외가 `surfaced_memory_ids`인데, 그마저도
+"이 기억을 꺼냈다"는 id 목록일 뿐이고 표시는 `surfaceMemories()`가 한다.
+구조적으로 쓸 곳이 없다는 게 최선의 방어다.
+
+값싼 방어책 하나를 더 걸었다 — **사실 명세에 등장하지 않는 숫자를 서술에 쓰면 거부한다.**
+"앞으로 47라운드는 버틸 것 같다" 같은 문장이 그대로 통과하는 걸 막는다.
+`validateOptions.checkDigits`로 끌 수 있다.
+
+두 번 실패하면 `fallbackNarration()`이 사실 명세만으로 템플릿 서술을 만든다.
+밋밋하지만 사실은 정확하고, 무엇보다 진행이 멈추지 않는다.
 
 ## 다음
 
-- `src/store/idb.js` — 상태 저장. 로그는 append-only, 스냅샷은 N턴마다
-- `src/llm/callA.js` — 판단 요청. 후보 목록 생성 + 응답 스키마 검증
-- `src/llm/callB.js` — 묘사 요청
+- `src/core/turn.js` — Call A → applyAction → Call B → surfaceMemories 한 턴 묶기
 - `src/ui/` — 마지막
 
 ## 알려진 튜닝 지점

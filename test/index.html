@@ -35,6 +35,9 @@
 import { loadSeeds } from '../src/data/load.js';
 import { createRunner, assert } from './runner.js';
 import { defineSuite } from './suite.js';
+import { defineStoreSuite } from './store-suite.js';
+import { defineLlmSuite } from './llm-suite.js';
+import { defineCallBSuite } from './callb-suite.js';
 
 const out = document.getElementById('out');
 
@@ -42,7 +45,10 @@ try {
   const ctx = await loadSeeds();
   const { test, run } = createRunner();
   defineSuite({ test, assert, ctx });
-  const { results, pass, fail, total } = run();
+  defineStoreSuite({ test, assert, ctx });
+  defineLlmSuite({ test, assert, ctx });
+  defineCallBSuite({ test, assert, ctx });
+  const { results, pass, fail, total } = await run();
 
   const bar = `<div class="bar">
       <span><b>${total}</b> <span class="dim">개</span></span>

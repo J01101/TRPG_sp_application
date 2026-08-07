@@ -209,13 +209,16 @@ export function defineSuite({ test, assert, ctx }) {
     assert.equal(s.clock.inDarkness, false);
 
     // 남은 9라운드를 소진
+    const seen = [];
     for (let i = 0; i < 9; i++) {
-      s = qAct(s, { actor: 'pc', action_id: 'listen', target_id: 'area_1' });
+      const res = qOne(s, { actor: 'pc', action_id: 'listen', target_id: 'area_1' });
+      s = res.state;
+      seen.push(res.event);
     }
     assert.equal(s.clock.light.remainingRounds, 0);
     assert.equal(s.clock.inDarkness, true);
 
-    const expired = s.log.find((e) => e.effects.some((x) => x.action === 'expired'));
+    const expired = seen.find((e) => e.effects.some((x) => x.action === 'expired'));
     assert.ok(expired, '광원 만료 이벤트가 기록되어야 한다');
 
     const { event } = qOne(s, { actor: 'pc', action_id: 'listen', target_id: 'area_1' });
@@ -313,44 +316,51 @@ export function defineSuite({ test, assert, ctx }) {
     { actor: 'pc', action_id: 'listen', target_id: 'area_3' },
   ];
 
-  function run(seed) {
-    let s = newGame(ctx, { seed });
-    for (const r of SCRIPT) s = step(s, r, ctx);
-    return s;
+  /** 대본을 돌리고 상태와 이벤트를 함께 돌려준다. 로그는 더 이상 상태의 일부가 아니다. */
+  function run(seed, script = SCRIPT, c = ctx) {
+    let s = newGame(c, { seed });
+    const events = [];
+    for (const r of script) {
+      const res = applyAction(s, r, c);
+      s = res.state;
+      events.push(res.event);
+    }
+    return { state: s, events };
   }
 
   test('완료기준④: 같은 시드 + 같은 입력 = 완전히 동일한 로그', () => {
     const a = run('determinism');
     const b = run('determinism');
-    assert.equal(a.log.length, SCRIPT.length);
-    assert.deepEqual(a.log, b.log);
-    assert.deepEqual(a.characters, b.characters);
-    assert.deepEqual(a.npcs, b.npcs);
-    assert.deepEqual(a.monsters, b.monsters);
-    assert.equal(a.rng, b.rng);
+    assert.equal(a.events.length, SCRIPT.length);
+    assert.deepEqual(a.events, b.events);
+    assert.deepEqual(a.state.characters, b.state.characters);
+    assert.deepEqual(a.state.npcs, b.state.npcs);
+    assert.deepEqual(a.state.monsters, b.state.monsters);
+    assert.equal(a.state.rng, b.state.rng);
   });
 
   test('완료기준④: 다른 시드는 다른 결과를 낸다', () => {
     const a = run('seed-A');
     const b = run('seed-B');
-    const rollsA = a.log.map((e) => e.roll?.raw ?? null);
-    const rollsB = b.log.map((e) => e.roll?.raw ?? null);
+    const rollsA = a.events.map((e) => e.roll?.raw ?? null);
+    const rollsB = b.events.map((e) => e.roll?.raw ?? null);
     assert.notDeepEqual(rollsA, rollsB);
   });
 
   test('완료기준④: 10턴을 돌려도 상태가 깨지지 않는다', () => {
-    const s = run('sanity');
+    const { state: s, events } = run('sanity');
     assert.ok(s.clock.round > 0);
     assert.ok(s.characters.pc.hp.current <= s.characters.pc.hp.max);
     assert.ok(s.characters.pc.hp.current >= 0);
     assert.ok(Number.isInteger(s.clock.light.remainingRounds));
     assert.ok(s.clock.light.remainingRounds >= 0);
-    for (const e of s.log) {
+    assert.equal(s.log, undefined, '로그는 상태에 들어 있지 않아야 한다');
+    for (const e of events) {
       assert.ok(['success', 'fail', 'rejected'].includes(e.outcome), `이상한 outcome: ${e.outcome}`);
       assert.ok(Number.isInteger(e.seq));
     }
     // seq는 빠짐없이 1씩 증가
-    s.log.forEach((e, i) => assert.equal(e.seq, i + 1));
+    events.forEach((e, i) => assert.equal(e.seq, i + 1));
   });
 
   // ══════════════════════════════════════════════════════════
@@ -458,8 +468,8 @@ export function defineSuite({ test, assert, ctx }) {
   });
 
   test('동료: 10턴 안에 두 번 이상 먼저 말을 건다', () => {
-    const s = run('voice-check');
-    const voices = s.log.filter((e) => e.companion?.acts?.some((a) => a.kind === 'voice'));
+    const { events } = run('voice-check');
+    const voices = events.filter((e) => e.companion?.acts?.some((a) => a.kind === 'voice'));
     assert.ok(voices.length >= 2, `동료 발언이 ${voices.length}회 — 2회 이상이어야 한다`);
   });
 }

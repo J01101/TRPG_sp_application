@@ -108,7 +108,6 @@ export function applyAction(state, resolution, ctx) {
 
   // ── 9. 기록 ────────────────────────────────────────────────
   s.seq = event.seq;
-  s.log.push(event);
   return { state: s, event };
 }
 
@@ -123,7 +122,6 @@ function reject(s, event, reason) {
   event.rejected = reason;
   event.outcome = 'rejected';
   s.seq = event.seq;
-  s.log.push(event);
   return { state: s, event };
 }
 
@@ -601,7 +599,10 @@ function runCompanion(s, ctx, event) {
 
   // 3) 발언 트리거
   const line = evaluateVoiceTrigger(s, comp, event);
-  if (line) acts.push({ kind: 'voice', trigger: line });
+  if (line) {
+    acts.push({ kind: 'voice', trigger: line });
+    s.companionMeta = { ...(s.companionMeta ?? {}), lastVoiceRound: s.clock.round };
+  }
 
   if (acts.length) event.companion = { id: comp.id, acts };
 }
@@ -624,9 +625,9 @@ function evaluateVoiceTrigger(s, comp, event) {
   ) {
     return 'on_light_below_rounds';
   }
-  // 침묵 감시: 마지막 발언 이후 경과 라운드
-  const lastVoice = [...s.log].reverse().find((e) => e.companion?.acts?.some((a) => a.kind === 'voice'));
-  const since = s.clock.round - (lastVoice?.round ?? 0);
+  // 침묵 감시: 마지막 발언 이후 경과 라운드.
+  // 로그를 뒤지지 않고 상태에 들고 있는다 — 로그는 더 이상 상태의 일부가 아니다.
+  const since = s.clock.round - (s.companionMeta?.lastVoiceRound ?? 0);
   if (tg.on_idle_rounds && since >= tg.on_idle_rounds) return 'on_idle_rounds';
   return null;
 }

@@ -67,12 +67,13 @@ export function createRunner() {
   const cases = [];
   const test = (name, fn) => cases.push({ name, fn });
 
-  function run() {
+  // 동기·비동기 테스트를 모두 받는다 (store 테스트가 async다)
+  async function run() {
     const results = [];
     for (const c of cases) {
       const t0 = Date.now();
       try {
-        c.fn();
+        await c.fn();
         results.push({ name: c.name, ok: true, ms: Date.now() - t0 });
       } catch (e) {
         results.push({ name: c.name, ok: false, ms: Date.now() - t0, error: e.message, stack: e.stack });

@@ -13,6 +13,9 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 import { defineSuite } from './suite.js';
+import { defineStoreSuite } from './store-suite.js';
+import { defineLlmSuite } from './llm-suite.js';
+import { defineCallBSuite } from './callb-suite.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const load = (n) => JSON.parse(readFileSync(join(here, '..', 'data', n), 'utf8'));
@@ -25,3 +28,6 @@ const ctx = {
 };
 
 defineSuite({ test, assert, ctx });
+defineStoreSuite({ test, assert, ctx });
+defineLlmSuite({ test, assert, ctx });
+defineCallBSuite({ test, assert, ctx });

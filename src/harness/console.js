@@ -91,17 +91,19 @@ function line(state, event) {
 }
 
 let state = newGame(ctx, { seed });
+const events = [];
 console.log(`시드: ${seed}   시작: ${areaName(state.party.areaId)}   광원: 없음(암흑)\n`);
 
 for (const r of SCRIPT) {
   const res = applyAction(state, r, ctx);
   state = res.state;
+  events.push(res.event);
   console.log(line(state, res.event));
 }
 
 const pc = state.characters.pc;
 const comp = state.characters.elbin;
-const voices = state.log.filter((e) => e.companion?.acts?.some((a) => a.kind === 'voice')).length;
+const voices = events.filter((e) => e.companion?.acts?.some((a) => a.kind === 'voice')).length;
 
 console.log(`
 ─────────────────────────────────────
@@ -113,4 +115,4 @@ PC HP     ${pc.hp.current}/${pc.hp.max}
 동료 발언 ${voices}회
 동료 기억 ${comp.memories.length}건
 전리품    ${pc.inventory.filter((i) => i.value_gp).map((i) => i.name).join(', ') || '없음'}
-로그      ${state.log.length}건`);
+이벤트    ${events.length}건`);
